@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block auth_content %}
+<style>
+  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+  .auth-box {
+    width: 100%; max-width: 420px; padding: 40px;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .auth-logo { text-align: center; margin-bottom: 30px; }
+  .auth-logo .icon { font-size: 36px; background: var(--red); width: 64px; height: 64px;
+    border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+  .auth-logo h1 { font-size: 22px; font-weight: 700; }
+  .auth-logo h1 span { color: var(--red); }
+  .auth-logo p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .auth-footer { text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted); }
+  .auth-footer a { color: var(--red); text-decoration: none; font-weight: 600; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .demo-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 20px; font-size: 12px; color: var(--muted); }
+  .demo-box strong { color: var(--text); display: block; margin-bottom: 4px; }
+  .demo-cred { font-family: var(--mono); font-size: 11px; color: var(--red); }
+</style>
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="icon">🎯</div>
+      <h1>Resume<span>AI</span> Matcher</h1>
+      <p>Sign in to your account</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="flash {{ cat }}" style="margin-bottom:14px;">
+        <i class="fa fa-circle-xmark"></i> {{ msg }}
+      </div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="demo-box">
+      <strong>🚀 Demo Credentials</strong>
+      <span class="demo-cred">Email: demo@resumeai.com &nbsp;|&nbsp; Password: demo123</span>
+    </div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="you@example.com" required autofocus value="demo@resumeai.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required value="demo123"/>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" name="remember"/> Remember me
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        <i class="fa fa-right-to-bracket"></i> Sign In
+      </button>
+    </form>
+    <div class="auth-footer">
+      Don't have an account? <a href="/register">Create one free</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Job Descriptions{% endblock %}
+{% block topbar_title %}Job Descriptions{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Job Descriptions</div>
+    <div class="page-subtitle">{{ jobs|length }} job(s) saved</div>
+  </div>
+  <a href="/jobs/add" class="btn btn-primary"><i class="fa fa-plus"></i> Add Job</a>
+</div>
+
+{% if jobs %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+{% for j in jobs %}
+<div class="card">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+    <div>
+      <div style="font-size:15px;font-weight:700;">{{ j.title }}</div>
+      <div style="font-size:12px;color:var(--muted);">{{ j.company or 'Company not specified' }}</div>
+    </div>
+    <span class="badge badge-gray">{{ j.created_at.strftime('%b %d') }}</span>
+  </div>
+  {% set js = j.required_skills|fromjson if j.required_skills else {} %}
+  {% set total_skills = js.values()|sum(start=[]) | list | length %}
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+    <i class="fa fa-tags"></i> {{ total_skills }} skills detected in description
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="/jobs/{{ j.id }}/match" class="btn btn-primary btn-sm" style="flex:1;justify-content:center;">
+      <i class="fa fa-bolt"></i> Match Resume
+    </a>
+    <form method="POST" action="/jobs/{{ j.id }}/delete" onsubmit="return confirm('Delete?')">
+      <button type="submit" class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="fa fa-briefcase"></i>
+    <h3>No Jobs Yet</h3>
+    <p>Add a job description to start matching against your resume.</p>
+    <a href="/jobs/add" class="btn btn-primary" style="margin-top:16px;"><i class="fa fa-plus"></i> Add Job Description</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ResumeAI{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa fa-file-lines"></i></div>
+    <div class="stat-value">{{ stats.total_resumes }}</div>
+    <div class="stat-label">Resumes Uploaded</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa fa-briefcase"></i></div>
+    <div class="stat-value">{{ stats.total_jobs }}</div>
+    <div class="stat-label">Job Descriptions</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa fa-chart-pie"></i></div>
+    <div class="stat-value">{{ stats.total_analyses }}</div>
+    <div class="stat-label">Analyses Run</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa fa-bullseye"></i></div>
+    <div class="stat-value">{{ stats.avg_score }}%</div>
+    <div class="stat-label">Avg Match Score</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa fa-trophy"></i></div>
+    <div class="stat-value">{{ stats.best_score }}%</div>
+    <div class="stat-label">Best Score Ever</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card" style="border:2px dashed var(--border); text-align:center; padding:32px;">
+    <div style="font-size:36px;margin-bottom:12px;">📄</div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px;">Upload Your Resume</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">PDF or TXT — we'll extract and analyse skills automatically</div>
+    <a href="/resume/upload" class="btn btn-primary"><i class="fa fa-upload"></i> Upload Now</a>
+  </div>
+  <div class="card" style="border:2px dashed var(--border); text-align:center; padding:32px;">
+    <div style="font-size:36px;margin-bottom:12px;">🔍</div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px;">Add a Job Description</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Paste a JD and get an instant match score with gap analysis</div>
+    <a href="/jobs/add" class="btn btn-outline"><i class="fa fa-plus"></i> Add Job</a>
+  </div>
+</div>
+
+<!-- Chart + Recent -->
+<div class="grid-2" style="margin-bottom:24px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa fa-chart-line"></i> Match Score Trend</div>
+    </div>
+    <canvas id="trendChart" height="180"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa fa-clock-rotate-left"></i> Recent Analyses</div>
+      <a href="/analytics" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    {% if recent_analyses %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Job</th><th>Match</th><th>ATS</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for a in recent_analyses %}
+        <tr>
+          <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ a.job_title }}</td>
+          <td>
+            <span class="badge {% if a.match_score >= 70 %}badge-green{% elif a.match_score >= 40 %}badge-yellow{% else %}badge-red{% endif %}">
+              {{ a.match_score }}%
+            </span>
+          </td>
+          <td><span class="badge badge-gray">{{ a.ats_score|int }}</span></td>
+          <td><a href="/analysis/{{ a.id }}" class="btn btn-ghost btn-sm"><i class="fa fa-eye"></i></a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:30px;">
+      <i class="fa fa-magnifying-glass-chart"></i>
+      <p>No analyses yet. Upload a resume and add a job to get started.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Resumes & Jobs -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa fa-file-lines"></i> My Resumes</div>
+      <a href="/resume/upload" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Upload</a>
+    </div>
+    {% if resumes %}
+    {% for r in resumes %}
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;background:var(--red-glow);border:1px solid rgba(230,57,70,.3);border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--red);">
+          <i class="fa fa-file-pdf"></i>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:500;">{{ r.original_filename[:30] }}</div>
+          <div style="font-size:11px;color:var(--muted);">{{ r.word_count }} words · ATS {{ r.ats_score|int }}/100</div>
+        </div>
+      </div>
+      <a href="/resume/{{ r.id }}" class="btn btn-ghost btn-sm"><i class="fa fa-eye"></i></a>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state" style="padding:24px;"><p style="font-size:13px;">No resumes uploaded yet.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa fa-briefcase"></i> Saved Jobs</div>
+      <a href="/jobs/add" class="btn btn-outline btn-sm"><i class="fa fa-plus"></i> Add</a>
+    </div>
+    {% if jobs %}
+    {% for j in jobs %}
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-size:13px;font-weight:500;">{{ j.title }}</div>
+        <div style="font-size:11px;color:var(--muted);">{{ j.company or 'Company not specified' }}</div>
+      </div>
+      <a href="/jobs/{{ j.id }}/match" class="btn btn-outline btn-sm"><i class="fa fa-bolt"></i> Match</a>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state" style="padding:24px;"><p style="font-size:13px;">No jobs added yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+fetch('/api/chart-data').then(r=>r.json()).then(d=>{
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  if(!d.labels || d.labels.length===0){
+    ctx.canvas.parentElement.innerHTML = '<div class="empty-state" style="padding:40px;"><i class="fa fa-chart-line"></i><p>Run analyses to see trend</p></div>';
+    return;
+  }
+  new Chart(ctx,{
+    type:'line',
+    data:{
+      labels: d.labels,
+      datasets:[
+        {label:'Match Score',data:d.match_scores,borderColor:'#e63946',backgroundColor:'rgba(230,57,70,0.1)',tension:.4,fill:true,pointBackgroundColor:'#e63946'},
+        {label:'ATS Score', data:d.ats_scores, borderColor:'#888',backgroundColor:'rgba(136,136,136,0.05)',tension:.4,fill:true,pointBackgroundColor:'#888'},
+      ]
+    },
+    options:{
+      responsive:true, plugins:{legend:{labels:{color:'#888',font:{size:11}}}},
+      scales:{
+        x:{ticks:{color:'#555',font:{size:10}},grid:{color:'#1a1a1a'}},
+        y:{ticks:{color:'#555',font:{size:10}},grid:{color:'#1a1a1a'},min:0,max:100}
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

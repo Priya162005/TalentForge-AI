@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Analysis #{{ analysis.id }}{% endblock %}
+{% block topbar_title %}Analysis Detail{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Analysis Report</div>
+    <div class="page-subtitle">{{ analysis.job.title if analysis.job else 'N/A' }} · {{ analysis.created_at.strftime('%B %d, %Y at %H:%M') }}</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="/report/{{ analysis.id }}" class="btn btn-primary"><i class="fa fa-download"></i> Download PDF</a>
+    <a href="/jobs/{{ analysis.job_id }}/match" class="btn btn-outline"><i class="fa fa-redo"></i> Re-run</a>
+  </div>
+</div>
+
+<!-- Score row -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px;">
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa fa-bullseye"></i></div>
+    <div class="stat-value" style="color:{% if analysis.match_score>=70 %}var(--success){% elif analysis.match_score>=40 %}var(--warn){% else %}var(--red){% endif %}">{{ analysis.match_score }}%</div>
+    <div class="stat-label">Match Score</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa fa-robot"></i></div>
+    <div class="stat-value">{{ analysis.ats_score|int }}</div>
+    <div class="stat-label">ATS Score /100</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="color:var(--success)"><i class="fa fa-check-circle"></i></div>
+    <div class="stat-value" style="color:var(--success)">{{ matched_skills|length }}</div>
+    <div class="stat-label">Matched Skills</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fa fa-circle-xmark"></i></div>
+    <div class="stat-value">{{ missing_skills|length }}</div>
+    <div class="stat-label">Missing Skills</div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:20px;">
+  <!-- Skills -->
+  <div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title" style="margin-bottom:12px;"><i class="fa fa-check-circle" style="color:var(--success)"></i> Matched Skills</div>
+      <div class="skill-pills">
+        {% for s in matched_skills %}<span class="pill pill-matched">✓ {{ s }}</span>{% endfor %}
+        {% if not matched_skills %}<span style="font-size:13px;color:var(--muted);">None matched.</span>{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;"><i class="fa fa-circle-xmark" style="color:var(--red)"></i> Missing Skills</div>
+      <div class="skill-pills">
+        {% for s in missing_skills %}<span class="pill pill-missing">✗ {{ s }}</span>{% endfor %}
+        {% if not missing_skills %}<span style="font-size:13px;color:var(--success);">🎉 All required skills matched!</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommendations -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px;"><i class="fa fa-wand-magic-sparkles"></i> AI Recommendations</div>
+    {% for rec in recommendations %}
+    <div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:20px;flex-shrink:0;">{{ rec.icon }}</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:3px;">{{ rec.title }}</div>
+        <div style="font-size:12px;color:var(--muted);">{{ rec.detail }}</div>
+      </div>
+      <span class="badge {% if rec.priority=='high' %}badge-red{% elif rec.priority=='medium' %}badge-yellow{% else %}badge-gray{% endif %}" style="flex-shrink:0;align-self:flex-start;">{{ rec.priority }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Roadmap -->
+{% if roadmap %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-title" style="margin-bottom:16px;"><i class="fa fa-map-signs"></i> Skill Gap Roadmap</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+    {% for week in roadmap %}
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:16px;position:relative;">
+      <div style="position:absolute;top:-10px;left:16px;background:var(--red);color:white;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">WEEK {{ week.week }}</div>
+      <div style="font-size:15px;margin:8px 0 4px;">{{ week.icon }}</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">{{ week.name }}</div>
+      <div class="skill-pills" style="margin-bottom:10px;">
+        {% for s in week.skills %}<span class="pill pill-missing">{{ s }}</span>{% endfor %}
+      </div>
+      <ul style="font-size:11px;color:var(--muted);list-style:none;display:flex;flex-direction:column;gap:4px;">
+        {% for r in week.resources %}<li><i class="fa fa-arrow-right" style="color:var(--red);margin-right:4px;font-size:9px;"></i>{{ r }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Improvement Suggestions -->
+{% if improvements %}
+<div class="card">
+  <div class="card-title" style="margin-bottom:16px;"><i class="fa fa-pen-to-square"></i> Resume Improvement Suggestions</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;">
+    {% for s in improvements %}
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;">{{ s.icon }} {{ s.type.title() }}</div>
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;">Before</div>
+      <div style="font-size:12px;background:rgba(230,57,70,.08);border:1px solid rgba(230,57,70,.2);border-radius:5px;padding:8px;margin-bottom:8px;font-style:italic;color:#bbb;">{{ s.current }}</div>
+      <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;">After</div>
+      <div style="font-size:12px;background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.2);border-radius:5px;padding:8px;margin-bottom:8px;color:#ccc;">{{ s.suggested }}</div>
+      <div style="font-size:11px;color:var(--success);"><i class="fa fa-lightbulb"></i> {{ s.impact }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

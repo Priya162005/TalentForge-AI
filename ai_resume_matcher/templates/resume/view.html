@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.original_filename }} — ResumeAI{% endblock %}
+{% block topbar_title %}Resume Analysis{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ resume.original_filename }}</div>
+    <div class="page-subtitle">Uploaded {{ resume.uploaded_at.strftime('%B %d, %Y') }} · {{ resume.word_count }} words</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="/jobs" class="btn btn-primary"><i class="fa fa-bolt"></i> Match to Job</a>
+    <form method="POST" action="/resume/{{ resume.id }}/delete" onsubmit="return confirm('Delete?')">
+      <button type="submit" class="btn btn-danger"><i class="fa fa-trash"></i></button>
+    </form>
+  </div>
+</div>
+
+<!-- ATS score banner -->
+<div class="card" style="margin-bottom:20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+  <div style="text-align:center;">
+    <div style="font-size:40px;font-weight:700;font-family:var(--mono);color:
+      {% if resume.ats_score >= 70 %}var(--success){% elif resume.ats_score >= 40 %}var(--warn){% else %}var(--red){% endif %}">
+      {{ resume.ats_score|int }}
+    </div>
+    <div style="font-size:11px;color:var(--muted);">ATS Score / 100</div>
+  </div>
+  <div style="flex:1;min-width:200px;">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px;">ATS Compatibility</div>
+    <div class="progress-bar-wrap" style="margin-bottom:8px;">
+      <div class="progress-bar" style="width:{{ resume.ats_score }}%;background:{% if resume.ats_score >= 70 %}var(--success){% elif resume.ats_score >= 40 %}var(--warn){% else %}var(--red){% endif %}"></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);">
+      {% if resume.ats_score >= 70 %}Good ATS compatibility — passes most automated filters.
+      {% elif resume.ats_score >= 40 %}Fair — some improvements needed to pass all ATS systems.
+      {% else %}Low — high risk of being filtered out. See feedback below.{% endif %}
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    {% for sec, found in sections.items() %}
+    <span class="badge {% if found %}badge-green{% else %}badge-red{% endif %}">
+      {% if found %}✓{% else %}✗{% endif %} {{ sec.title() }}
+    </span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Skills -->
+  <div>
+    {% for cat, cat_skills in skills.items() %}
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title" style="margin-bottom:10px;">
+        <i class="fa fa-{% if cat=='programming_languages' %}code{% elif cat=='frameworks' %}layer-group{% elif cat=='databases' %}database{% elif cat=='cloud_devops' %}cloud{% elif cat=='tools' %}wrench{% elif cat=='data_science' %}chart-bar{% else %}users{% endif %}"></i>
+        {{ cat.replace('_',' ').title() }}
+        <span class="badge badge-gray" style="margin-left:auto;font-size:10px;">{{ cat_skills|length }}</span>
+      </div>
+      <div class="skill-pills">
+        {% for s in cat_skills %}
+        <span class="pill pill-neutral">{{ s }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% if not skills %}
+    <div class="card">
+      <div class="empty-state" style="padding:24px;"><p>No skills detected. Try a more detailed resume.</p></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ATS Feedback + Improvements -->
+  <div>
+    {% if ats_feedback %}
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title" style="margin-bottom:12px;"><i class="fa fa-robot"></i> ATS Feedback</div>
+      {% for fb in ats_feedback %}
+      <div style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);">
+        <i class="fa fa-triangle-exclamation" style="color:var(--warn);margin-top:2px;flex-shrink:0;"></i>
+        <span style="font-size:13px;color:var(--muted);">{{ fb }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if improvements %}
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title" style="margin-bottom:12px;"><i class="fa fa-wand-magic-sparkles"></i> Improvement Suggestions</div>
+      {% for s in improvements %}
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-bottom:8px;">
+          {{ s.icon }} {{ s.type.title() }}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px;">Current</div>
+        <div style="font-size:12px;background:rgba(230,57,70,.08);border:1px solid rgba(230,57,70,.2);border-radius:5px;padding:8px;margin-bottom:8px;font-style:italic;color:#ccc;">{{ s.current }}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px;">Suggested</div>
+        <div style="font-size:12px;background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.2);border-radius:5px;padding:8px;margin-bottom:8px;color:#ccc;">{{ s.suggested }}</div>
+        <div style="font-size:11px;color:var(--success);"><i class="fa fa-lightbulb"></i> {{ s.impact }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Extracted text preview -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;"><i class="fa fa-align-left"></i> Extracted Text Preview</div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.7;max-height:300px;overflow-y:auto;white-space:pre-wrap;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:12px;">{{ resume.extracted_text[:1500] }}{% if resume.extracted_text|length > 1500 %}…{% endif %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+JOHN DOE
+Senior Software Engineer
+Email: john.doe@email.com | Phone: +1 (555) 123-4567
+LinkedIn: linkedin.com/in/johndoe | GitHub: github.com/johndoe
+
+PROFESSIONAL SUMMARY
+Results-driven Senior Software Engineer with 5+ years of experience building scalable web applications and distributed systems. Proven track record of leading teams, optimizing performance, and delivering high-impact products. Passionate about clean code, DevOps practices, and mentoring junior developers.
+
+SKILLS
+Programming Languages: Python, JavaScript, TypeScript, Java, Bash
+Frameworks: Django, Flask, React, Node.js, FastAPI
+Databases: PostgreSQL, MySQL, MongoDB, Redis, SQLite
+Tools: Git, GitHub, Docker, Jenkins, Postman, Jira, VS Code
+Cloud: AWS (EC2, S3, Lambda), Azure basics
+Methodologies: Agile, Scrum, CI/CD, REST API design
+
+WORK EXPERIENCE
+
+Senior Software Engineer — TechStart Inc., San Francisco, CA (2021 – Present)
+• Led development of a Django REST API serving 10,000+ daily active users, reducing response time by 40%
+• Built automated CI/CD pipeline using Jenkins and Docker, cutting deployment time from 2 hours to 15 minutes
+• Mentored a team of 4 junior engineers, conducting weekly code reviews and architecture sessions
+• Designed and implemented a Redis caching layer that improved API throughput by 65%
+• Migrated legacy MySQL database to PostgreSQL, reducing query times by 30%
+
+Software Engineer — WebSolutions Co., Austin, TX (2019 – 2021)
+• Developed full-stack features using Python/Flask backend and React frontend for SaaS platform
+• Integrated third-party APIs (Stripe, Twilio, SendGrid) for payment and notification systems
+• Wrote comprehensive unit and integration tests using pytest, achieving 85% code coverage
+• Optimized slow SQL queries reducing page load time by 50% for dashboard views
+• Collaborated with UX team to implement responsive UI components using Bootstrap and Tailwind
+
+Junior Developer — Digital Agency XYZ, Remote (2018 – 2019)
+• Built and maintained 10+ client websites using Python and JavaScript
+• Assisted in database design and implementation using MySQL and MongoDB
+• Participated in daily standups and sprint planning as part of Agile team
+
+EDUCATION
+Bachelor of Science in Computer Science
+University of Texas at Austin — Graduated 2018
+GPA: 3.7/4.0
+
+PROJECTS
+
+ResumeAI Tool (Open Source)
+• Built AI-powered resume analyser using Python, Flask, and NLP techniques
+• Deployed on AWS with Docker containers, serving 500+ monthly users
+• Tech Stack: Python, Flask, PostgreSQL, Docker, AWS
+
+E-Commerce Platform
+• Designed and developed full-stack e-commerce platform with real-time inventory management
+• Implemented secure payment processing using Stripe API
+• Tech Stack: Django, React, PostgreSQL, Redis, AWS S3
+
+CERTIFICATIONS
+• AWS Certified Developer – Associate (2022)
+• Python Institute PCEP Certification (2021)
+• Scrum Master Certified (SMC) (2020)
+
+ACHIEVEMENTS
+• Speaker at PyCon 2023: "Building Scalable REST APIs with FastAPI"
+• Reduced infrastructure costs by $15,000/year by optimising AWS usage patterns
+• Led team that won company hackathon 2022 — built ML-powered recommendation engine in 24 hours

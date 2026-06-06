@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+instance/
+*.db
+.env
+.venv/
+venv/
+env/
+static/uploads/*
+!static/uploads/.gitkeep
+*.egg-info/
+dist/
+build/
+.DS_Store
+*.log

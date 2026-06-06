@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block topbar_title %}Reports{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Download Reports</div>
+</div>
+
+{% if analyses %}
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Job Title</th><th>Match</th><th>ATS</th><th>Date</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for a in analyses %}
+        <tr>
+          <td style="font-weight:500;">{{ a.job.title if a.job else 'N/A' }}</td>
+          <td>
+            <span class="badge {% if a.match_score>=70 %}badge-green{% elif a.match_score>=40 %}badge-yellow{% else %}badge-red{% endif %}">
+              {{ a.match_score }}%
+            </span>
+          </td>
+          <td><span class="badge badge-gray">{{ a.ats_score|int }}</span></td>
+          <td style="color:var(--muted);font-size:12px;">{{ a.created_at.strftime('%b %d, %Y') }}</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="/analysis/{{ a.id }}" class="btn btn-ghost btn-sm"><i class="fa fa-eye"></i> View</a>
+              <a href="/report/{{ a.id }}" class="btn btn-outline btn-sm"><i class="fa fa-download"></i> PDF</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="fa fa-file-pdf"></i>
+    <h3>No Reports Yet</h3>
+    <p>Run a match analysis first to generate downloadable PDF reports.</p>
+    <a href="/jobs" class="btn btn-primary" style="margin-top:16px;"><i class="fa fa-bolt"></i> Start Matching</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

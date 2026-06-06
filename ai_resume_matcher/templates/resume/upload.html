@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Upload Resume{% endblock %}
+{% block topbar_title %}Upload Resume{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Upload Resume</div>
+    <div class="page-subtitle">PDF or TXT · Max 10MB · Text-based PDFs work best</div>
+  </div>
+</div>
+
+<div style="max-width:600px;">
+  <div class="card">
+    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+
+      <!-- Drop zone -->
+      <div id="dropZone" style="
+        border: 2px dashed var(--border); border-radius: 10px; padding: 48px 20px;
+        text-align: center; cursor: pointer; transition: all .2s; margin-bottom: 24px;
+        background: var(--bg3);">
+        <div id="dropIcon" style="font-size:48px;margin-bottom:12px;">📂</div>
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;">Drag & drop your resume</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">or click to browse files</div>
+        <input type="file" name="resume" id="fileInput" accept=".pdf,.txt" style="display:none;" required/>
+        <button type="button" onclick="document.getElementById('fileInput').click()" class="btn btn-outline">
+          <i class="fa fa-folder-open"></i> Browse Files
+        </button>
+      </div>
+
+      <!-- File preview -->
+      <div id="filePreview" style="display:none;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:24px;">📄</span>
+          <div style="flex:1;">
+            <div id="fileName" style="font-size:14px;font-weight:600;"></div>
+            <div id="fileSize" style="font-size:11px;color:var(--muted);"></div>
+          </div>
+          <button type="button" onclick="clearFile()" class="btn btn-ghost btn-sm"><i class="fa fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:20px;">
+        <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px;">✅ For Best Results</div>
+        <ul style="font-size:12px;color:var(--muted);list-style:none;display:flex;flex-direction:column;gap:5px;">
+          <li><i class="fa fa-check" style="color:var(--success);margin-right:6px;"></i>Use text-based PDFs (not scanned images)</li>
+          <li><i class="fa fa-check" style="color:var(--success);margin-right:6px;"></i>Include clear section headers (Skills, Experience, Education)</li>
+          <li><i class="fa fa-check" style="color:var(--success);margin-right:6px;"></i>List technologies and tools explicitly</li>
+          <li><i class="fa fa-check" style="color:var(--success);margin-right:6px;"></i>TXT format always works perfectly</li>
+        </ul>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn btn-primary" style="width:100%;justify-content:center;" disabled>
+        <i class="fa fa-rocket"></i> Analyse Resume
+      </button>
+    </form>
+  </div>
+
+  <!-- Demo upload hint -->
+  <div class="card" style="margin-top:16px;background:var(--bg3);">
+    <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;">💡 Testing without a real resume?</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+      Download a sample resume TXT file to try the app instantly.
+    </p>
+    <a href="/static/sample_resume.txt" download class="btn btn-ghost btn-sm"><i class="fa fa-download"></i> Download Sample Resume</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const fileInput  = document.getElementById('fileInput');
+const dropZone   = document.getElementById('dropZone');
+const filePreview= document.getElementById('filePreview');
+const submitBtn  = document.getElementById('submitBtn');
+const dropIcon   = document.getElementById('dropIcon');
+
+fileInput.addEventListener('change', e => {
+  if(e.target.files[0]) showFile(e.target.files[0]);
+});
+
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.style.borderColor='var(--red)';
+  dropZone.style.background='var(--red-glow)';
+});
+dropZone.addEventListener('dragleave', () => {
+  dropZone.style.borderColor='var(--border)';
+  dropZone.style.background='var(--bg3)';
+});
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.style.borderColor='var(--border)';
+  dropZone.style.background='var(--bg3)';
+  const f = e.dataTransfer.files[0];
+  if(f) {
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    fileInput.files = dt.files;
+    showFile(f);
+  }
+});
+
+function showFile(f) {
+  document.getElementById('fileName').textContent = f.name;
+  document.getElementById('fileSize').textContent = (f.size/1024).toFixed(1)+' KB';
+  filePreview.style.display='block';
+  dropZone.style.display='none';
+  submitBtn.disabled = false;
+  submitBtn.innerHTML = '<i class="fa fa-rocket"></i> Analyse "'+f.name+'"';
+}
+
+function clearFile() {
+  fileInput.value='';
+  filePreview.style.display='none';
+  dropZone.style.display='block';
+  submitBtn.disabled=true;
+  submitBtn.innerHTML='<i class="fa fa-rocket"></i> Analyse Resume';
+}
+
+document.getElementById('uploadForm').addEventListener('submit', () => {
+  submitBtn.innerHTML='<i class="fa fa-spinner fa-spin"></i> Analysing…';
+  submitBtn.disabled=true;
+});
+</script>
+{% endblock %}

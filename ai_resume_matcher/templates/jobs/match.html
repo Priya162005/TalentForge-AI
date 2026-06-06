@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Match Resume — {{ job.title }}{% endblock %}
+{% block topbar_title %}Job Matcher{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ job.title }}</div>
+    <div class="page-subtitle">{{ job.company or 'Company not specified' }} · Select a resume to match</div>
+  </div>
+  <a href="/jobs/add" class="btn btn-outline"><i class="fa fa-plus"></i> New Job</a>
+</div>
+
+<!-- Job Skills Preview -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-title" style="margin-bottom:12px;"><i class="fa fa-tags"></i> Required Skills in this Job</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;">
+    {% for cat, skills in job_skills.items() %}
+    {% for s in skills %}
+    <span class="pill pill-neutral">{{ s }}</span>
+    {% endfor %}
+    {% endfor %}
+    {% if not job_skills %}
+    <span style="font-size:13px;color:var(--muted);">No specific skills detected.</span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Resume picker + result -->
+{% if resumes %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px;"><i class="fa fa-file-lines"></i> Select Resume to Match</div>
+    <div id="resumeList" style="display:flex;flex-direction:column;gap:8px;">
+      {% for r in resumes %}
+      <div class="resume-option" data-id="{{ r.id }}"
+        style="padding:12px;border:2px solid var(--border);border-radius:8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px;">
+        <div style="font-size:22px;">📄</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;">{{ r.original_filename[:35] }}</div>
+          <div style="font-size:11px;color:var(--muted);">ATS {{ r.ats_score|int }}/100 · {{ r.word_count }} words · {{ r.uploaded_at.strftime('%b %d') }}</div>
+        </div>
+        <div class="select-dot" style="width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;"></div>
+      </div>
+      {% endfor %}
+    </div>
+    <button id="analyseBtn" onclick="runAnalysis()" disabled
+      class="btn btn-primary" style="width:100%;justify-content:center;margin-top:16px;">
+      <i class="fa fa-bolt"></i> Run AI Analysis
+    </button>
+  </div>
+
+  <!-- Results panel -->
+  <div>
+    <div id="placeholder" class="card" style="text-align:center;padding:48px 20px;">
+      <div style="font-size:48px;margin-bottom:12px;">🎯</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:6px;">Select a Resume</div>
+      <div style="font-size:13px;color:var(--muted);">Pick a resume on the left and click Run Analysis</div>
+    </div>
+
+    <div id="loadingPanel" style="display:none;" class="card" style="text-align:center;padding:48px 20px;">
+      <div style="font-size:32px;margin-bottom:14px;animation:spin 1s linear infinite;display:inline-block;">⚙️</div>
+      <div style="font-size:15px;font-weight:600;">Analysing…</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">Extracting skills and calculating match score</div>
+    </div>
+
+    <div id="resultPanel" style="display:none;">
+      <!-- Score -->
+      <div class="card" style="margin-bottom:14px;text-align:center;">
+        <div style="font-size:64px;font-weight:800;font-family:var(--mono);" id="scoreValue" style="color:var(--red);">—</div>
+        <div style="font-size:14px;color:var(--muted);">Match Score</div>
+        <div class="progress-bar-wrap" style="margin:12px 0 4px;">
+          <div class="progress-bar" id="scoreBar" style="width:0%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+          <span>ATS Score: <strong id="atsVal">—</strong></span>
+          <span id="matchVerdict">—</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;justify-content:center;" id="resultActions" style="display:none!important;">
+          <a id="detailLink" href="#" class="btn btn-outline btn-sm"><i class="fa fa-eye"></i> Full Report</a>
+          <a id="downloadLink" href="#" class="btn btn-ghost btn-sm"><i class="fa fa-download"></i> PDF</a>
+        </div>
+      </div>
+
+      <!-- Matched -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title" style="margin-bottom:10px;"><i class="fa fa-check-circle" style="color:var(--success)"></i> Matched Skills</div>
+        <div id="matchedList" class="skill-pills"></div>
+      </div>
+
+      <!-- Missing -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title" style="margin-bottom:10px;"><i class="fa fa-circle-xmark" style="color:var(--red)"></i> Missing Skills</div>
+        <div id="missingList" class="skill-pills"></div>
+      </div>
+
+      <!-- Top recommendation -->
+      <div id="topRec" class="card" style="background:var(--red-glow);border-color:rgba(230,57,70,.3);"></div>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="fa fa-file-lines"></i>
+    <h3>No Resumes Uploaded</h3>
+    <p>Upload a resume first before running a match analysis.</p>
+    <a href="/resume/upload" class="btn btn-primary" style="margin-top:16px;"><i class="fa fa-upload"></i> Upload Resume</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedId = null;
+
+document.querySelectorAll('.resume-option').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.resume-option').forEach(e => {
+      e.style.borderColor='var(--border)';
+      e.querySelector('.select-dot').style.background='transparent';
+    });
+    el.style.borderColor='var(--red)';
+    el.style.background='var(--red-glow)';
+    el.querySelector('.select-dot').style.background='var(--red)';
+    selectedId = el.dataset.id;
+    document.getElementById('analyseBtn').disabled=false;
+  });
+});
+
+async function runAnalysis() {
+  if(!selectedId) return;
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('loadingPanel').style.display='block';
+  document.getElementById('resultPanel').style.display='none';
+
+  const res = await fetch('/api/analyze', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({resume_id: parseInt(selectedId), job_id: {{ job.id }} })
+  });
+  const d = await res.json();
+  document.getElementById('loadingPanel').style.display='none';
+  document.getElementById('resultPanel').style.display='block';
+
+  const score = d.match_score;
+  document.getElementById('scoreValue').textContent = score+'%';
+  document.getElementById('scoreValue').style.color = score>=70?'var(--success)':score>=40?'var(--warn)':'var(--red)';
+  document.getElementById('scoreBar').style.width = score+'%';
+  document.getElementById('scoreBar').style.background = score>=70?'var(--success)':score>=40?'var(--warn)':'var(--red)';
+  document.getElementById('atsVal').textContent = d.ats_score+'/100';
+  document.getElementById('matchVerdict').textContent = score>=70?'✅ Strong Match':score>=40?'⚠️ Partial Match':'❌ Weak Match';
+
+  document.getElementById('detailLink').href='/analysis/'+d.analysis_id;
+  document.getElementById('downloadLink').href='/report/'+d.analysis_id;
+  document.getElementById('resultActions').style.display='flex';
+
+  const ml = document.getElementById('matchedList');
+  ml.innerHTML = d.matched_skills.length ? d.matched_skills.map(s=>`<span class="pill pill-matched">✓ ${s}</span>`).join('') : '<span style="font-size:13px;color:var(--muted);">No matches found</span>';
+
+  const mi = document.getElementById('missingList');
+  mi.innerHTML = d.missing_skills.length ? d.missing_skills.map(s=>`<span class="pill pill-missing">✗ ${s}</span>`).join('') : '<span style="font-size:13px;color:var(--success);">All required skills matched! 🎉</span>';
+
+  if(d.recommendations && d.recommendations[0]) {
+    const rec = d.recommendations[0];
+    document.getElementById('topRec').innerHTML = `<div style="font-size:14px;font-weight:700;margin-bottom:6px;">${rec.icon} ${rec.title}</div><div style="font-size:13px;color:var(--muted);">${rec.detail}</div>`;
+  }
+}
+</script>
+<style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+{% endblock %}

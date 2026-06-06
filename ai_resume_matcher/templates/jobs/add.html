@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Add Job{% endblock %}
+{% block topbar_title %}Add Job Description{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Add Job Description</div>
+    <div class="page-subtitle">Paste the full JD — we extract required skills automatically</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Job Title *</label>
+        <input type="text" name="title" class="form-control" placeholder="e.g. Senior Python Developer" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Company Name</label>
+        <input type="text" name="company" class="form-control" placeholder="e.g. Google, Amazon…"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Job Description *</label>
+        <textarea name="description" class="form-control" style="min-height:320px;"
+          placeholder="Paste the full job description here including requirements, responsibilities, and tech stack..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        <i class="fa fa-wand-magic-sparkles"></i> Save & Analyse Skills
+      </button>
+    </form>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title" style="margin-bottom:12px;"><i class="fa fa-lightbulb"></i> Tips for Better Matching</div>
+      <ul style="font-size:13px;color:var(--muted);list-style:none;display:flex;flex-direction:column;gap:10px;">
+        <li><i class="fa fa-check-circle" style="color:var(--success);margin-right:6px;"></i>Include the full requirements section</li>
+        <li><i class="fa fa-check-circle" style="color:var(--success);margin-right:6px;"></i>Copy the tech stack / skills section</li>
+        <li><i class="fa fa-check-circle" style="color:var(--success);margin-right:6px;"></i>Include nice-to-have skills too</li>
+        <li><i class="fa fa-check-circle" style="color:var(--success);margin-right:6px;"></i>More detail = more accurate matching</li>
+      </ul>
+    </div>
+
+    <div class="card" style="background:var(--bg3);">
+      <div class="card-title" style="margin-bottom:10px;"><i class="fa fa-flask"></i> Sample Job Description</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Click to load a sample Senior Backend Engineer JD</p>
+      <button onclick="loadSample()" class="btn btn-outline btn-sm"><i class="fa fa-paste"></i> Load Sample</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadSample() {
+  document.querySelector('[name=title]').value = 'Senior Backend Engineer';
+  document.querySelector('[name=company]').value = 'TechCorp Inc.';
+  document.querySelector('[name=description]').value = `We are looking for a Senior Backend Engineer to join our growing team.
+
+RESPONSIBILITIES:
+• Design and implement scalable REST APIs using Python and Django/FastAPI
+• Manage and optimize PostgreSQL and MongoDB databases
+• Deploy and maintain applications on AWS (EC2, S3, Lambda, RDS)
+• Implement CI/CD pipelines using GitHub Actions and Docker
+• Work closely with frontend teams using React
+• Mentor junior developers and conduct code reviews
+• Write unit and integration tests with pytest
+
+REQUIREMENTS:
+• 4+ years of experience with Python
+• Strong knowledge of Django or FastAPI framework
+• Experience with SQL (PostgreSQL) and NoSQL databases (MongoDB, Redis)
+• Proficiency with Docker and Kubernetes
+• Experience with AWS cloud services
+• Familiarity with Git, GitHub, and Agile/Scrum methodology
+• Strong problem solving and communication skills
+
+NICE TO HAVE:
+• Experience with Terraform or Ansible
+• Knowledge of Elasticsearch
+• GraphQL API development
+• Kafka or RabbitMQ message queues`;
+}
+</script>
+{% endblock %}

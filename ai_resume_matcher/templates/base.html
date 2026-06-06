@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}AI Resume Matcher{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #080808;
+      --bg2:      #111111;
+      --bg3:      #1a1a1a;
+      --border:   #2a2a2a;
+      --red:      #e63946;
+      --red-dark: #b02030;
+      --red-glow: rgba(230,57,70,0.15);
+      --text:     #f0f0f0;
+      --muted:    #888;
+      --success:  #2ecc71;
+      --warn:     #f39c12;
+      --font:     'Space Grotesk', sans-serif;
+      --mono:     'JetBrains Mono', monospace;
+      --radius:   10px;
+      --nav-w:    240px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: var(--nav-w); min-height: 100vh; background: var(--bg2);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; z-index: 100;
+    }
+    .sidebar-logo {
+      padding: 24px 20px 20px; border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo a { text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 36px; height: 36px; background: var(--red); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .logo-text { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .logo-text span { color: var(--red); }
+    .logo-sub { font-size: 10px; color: var(--muted); }
+
+    .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+    .nav-section { padding: 8px 16px 4px; font-size: 10px; font-weight: 600;
+                   color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+      color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: all .2s; border-left: 3px solid transparent; margin: 2px 0;
+    }
+    .nav-link:hover { color: var(--text); background: var(--bg3); border-left-color: var(--border); }
+    .nav-link.active { color: var(--red); background: var(--red-glow); border-left-color: var(--red); }
+    .nav-link i { width: 16px; text-align: center; font-size: 13px; }
+
+    .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
+    .user-card { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 34px; height: 34px; background: var(--red); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: white; flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .user-email { font-size: 11px; color: var(--muted); }
+    .logout-btn {
+      display: flex; align-items: center; gap: 6px; margin-top: 10px;
+      padding: 7px 12px; border-radius: 6px; background: var(--bg3);
+      color: var(--muted); text-decoration: none; font-size: 12px;
+      border: 1px solid var(--border); transition: all .2s;
+    }
+    .logout-btn:hover { color: var(--red); border-color: var(--red); }
+
+    /* ── MAIN ── */
+    .main { margin-left: var(--nav-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar {
+      height: 56px; background: var(--bg2); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px; position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title { font-size: 16px; font-weight: 600; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .content { flex: 1; padding: 28px; }
+
+    /* ── FLASH MESSAGES ── */
+    .flash-container { padding: 0 28px; }
+    .flash {
+      padding: 12px 16px; border-radius: var(--radius); margin-bottom: 8px;
+      font-size: 13px; display: flex; align-items: center; gap: 8px;
+      border: 1px solid transparent;
+    }
+    .flash.success { background: rgba(46,204,113,.1); border-color: rgba(46,204,113,.3); color: #2ecc71; }
+    .flash.error   { background: rgba(230,57,70,.1);  border-color: rgba(230,57,70,.3);  color: var(--red); }
+    .flash.info    { background: rgba(52,152,219,.1); border-color: rgba(52,152,219,.3); color: #3498db; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .card-title i { color: var(--red); }
+
+    /* ── STAT CARDS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; position: relative; overflow: hidden; transition: border-color .2s;
+    }
+    .stat-card:hover { border-color: var(--red); }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--red);
+    }
+    .stat-icon { font-size: 20px; color: var(--red); margin-bottom: 10px; }
+    .stat-value { font-size: 28px; font-weight: 700; font-family: var(--mono); }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 18px; border-radius: 7px; font-family: var(--font);
+      font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+      border: 1px solid transparent; transition: all .2s;
+    }
+    .btn-primary { background: var(--red); color: white; border-color: var(--red); }
+    .btn-primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--red); color: var(--red); }
+    .btn-ghost { background: transparent; color: var(--muted); border-color: transparent; }
+    .btn-ghost:hover { color: var(--text); background: var(--bg3); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-danger { background: transparent; color: var(--red); border-color: rgba(230,57,70,.3); }
+    .btn-danger:hover { background: rgba(230,57,70,.1); }
+
+    /* ── FORMS ── */
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; padding: 10px 14px; background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 7px; color: var(--text); font-family: var(--font); font-size: 14px;
+      transition: border-color .2s; outline: none;
+    }
+    .form-control:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow); }
+    .form-control::placeholder { color: var(--muted); }
+    textarea.form-control { resize: vertical; min-height: 120px; }
+
+    /* ── TABLES ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600;
+         color: var(--muted); letter-spacing: .8px; text-transform: uppercase;
+         border-bottom: 1px solid var(--border); background: var(--bg3); }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg3); }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px;
+      border-radius: 20px; font-size: 11px; font-weight: 600;
+    }
+    .badge-red    { background: rgba(230,57,70,.15); color: var(--red); }
+    .badge-green  { background: rgba(46,204,113,.15); color: #2ecc71; }
+    .badge-yellow { background: rgba(243,156,18,.15); color: #f39c12; }
+    .badge-gray   { background: var(--bg3); color: var(--muted); }
+
+    /* ── SCORE RING ── */
+    .score-ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .score-ring { position: relative; width: 100px; height: 100px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring-text {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .score-ring-value { font-size: 22px; font-weight: 700; font-family: var(--mono); color: var(--red); }
+    .score-ring-label { font-size: 10px; color: var(--muted); }
+
+    /* ── SKILL PILLS ── */
+    .skill-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+      font-family: var(--mono);
+    }
+    .pill-matched { background: rgba(46,204,113,.12); color: #2ecc71; border: 1px solid rgba(46,204,113,.25); }
+    .pill-missing { background: rgba(230,57,70,.12);  color: var(--red);  border: 1px solid rgba(230,57,70,.25); }
+    .pill-neutral { background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+
+    /* ── PROGRESS ── */
+    .progress-bar-wrap { background: var(--bg3); border-radius: 999px; overflow: hidden; height: 8px; }
+    .progress-bar { height: 100%; background: var(--red); border-radius: 999px; transition: width .8s ease; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .page-title { font-size: 22px; font-weight: 700; }
+    .page-subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: .3; }
+    .empty-state h3 { font-size: 16px; margin-bottom: 8px; color: var(--text); }
+
+    /* ── GRID ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main { margin-left: 0; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--red); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <a href="/dashboard">
+      <div class="logo-icon">🎯</div>
+      <div>
+        <div class="logo-text">Resume<span>AI</span></div>
+        <div class="logo-sub">Job Matcher Pro</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard"  class="nav-link {% if request.path=='/dashboard' %}active{% endif %}">
+      <i class="fa fa-gauge"></i> Dashboard
+    </a>
+    <a href="/resume"     class="nav-link {% if '/resume' in request.path %}active{% endif %}">
+      <i class="fa fa-file-lines"></i> Resumes
+    </a>
+    <a href="/resume/upload" class="nav-link {% if request.path=='/resume/upload' %}active{% endif %}">
+      <i class="fa fa-upload"></i> Upload Resume
+    </a>
+
+    <div class="nav-section">Jobs</div>
+    <a href="/jobs"       class="nav-link {% if request.path=='/jobs' %}active{% endif %}">
+      <i class="fa fa-briefcase"></i> Job Descriptions
+    </a>
+    <a href="/jobs/add"   class="nav-link {% if request.path=='/jobs/add' %}active{% endif %}">
+      <i class="fa fa-plus"></i> Add Job
+    </a>
+
+    <div class="nav-section">Insights</div>
+    <a href="/analytics"  class="nav-link {% if '/analytics' in request.path %}active{% endif %}">
+      <i class="fa fa-chart-line"></i> Analytics
+    </a>
+    <a href="/reports"    class="nav-link {% if '/reports' in request.path %}active{% endif %}">
+      <i class="fa fa-file-pdf"></i> Reports
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">{{ current_user.full_name[0].upper() if current_user.full_name else current_user.username[0].upper() }}</div>
+      <div>
+        <div class="user-name">{{ current_user.full_name or current_user.username }}</div>
+        <div class="user-email">{{ current_user.email }}</div>
+      </div>
+    </div>
+    <a href="/logout" class="logout-btn"><i class="fa fa-right-from-bracket"></i> Logout</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">{% block topbar_title %}Dashboard{% endblock %}</div>
+    <div class="topbar-actions">
+      <a href="/resume/upload" class="btn btn-primary btn-sm"><i class="fa fa-upload"></i> Upload Resume</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" style="padding-top:12px;">
+      {% for cat, msg in messages %}
+      <div class="flash {{ cat }}"><i class="fa fa-{% if cat=='success' %}check-circle{% elif cat=='error' %}circle-xmark{% else %}info-circle{% endif %}"></i> {{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="content">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% else %}
+<div style="flex:1">{% block auth_content %}{% endblock %}</div>
+{% endif %}
+
+<script>
+// Auto-dismiss flashes
+setTimeout(() => document.querySelectorAll('.flash').forEach(el => el.style.opacity='0'), 4000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
